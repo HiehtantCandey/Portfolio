@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>apoorv@portfolio: ~</title>
+<meta name="description" content="Apoorv Rathore — Cybersecurity &amp; AI Systems. An interactive Kali-Linux-style terminal portfolio: pentesting labs, AI security projects, and an eJPT training track.">
+<meta name="theme-color" content="#05070a">
+<meta property="og:title" content="Apoorv Rathore — Cybersecurity & AI Systems">
+<meta property="og:description" content="Interactive terminal portfolio. Type 'help' to explore projects, skills, and experience.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Apoorv Rathore — Cybersecurity & AI Systems">
+<meta name="twitter:description" content="Interactive terminal portfolio. Type 'help' to explore.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%A0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg: #05070a;
+    --crt: #0a0e12;
+    --panel: #0d1117;
+    --panel-border: #1c2128;
+    --fg: #c8d1d9;
+    --fg-dim: #6e7681;
+    --green: #3ddc84;
+    --green-dim: #2a9d5f;
+    --blue: #4ea8ff;
+    --red: #ff5c57;
+    --yellow: #f3d54e;
+    --purple: #b98eff;
+    --cyan: #56d4dd;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%; height:100dvh;
+    background: var(--bg);
+    font-family: 'DejaVu Sans Mono', 'Courier New', monospace;
+    overflow:hidden;
+    touch-action:manipulation;
+  }
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(78,168,255,0.10), transparent 45%),
+      radial-gradient(ellipse at 90% 110%, rgba(61,220,132,0.08), transparent 45%),
+      var(--bg);
+  }
+
+  /* ---- top desktop bar, purely decorative, sells the "OS" feel ---- */
+  #topbar{
+    height:26px;
+    background: #0a0c0f;
+    border-bottom:1px solid var(--panel-border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 12px;
+    font-size:11px;
+    color: var(--fg-dim);
+    letter-spacing:.3px;
+    user-select:none;
+  }
+  #topbar .left{display:flex; align-items:center; gap:14px;}
+  #topbar .dragon{color:var(--blue); font-weight:800;}
+  #topbar .item{color:var(--fg-dim);}
+  #topbar .right{display:flex; gap:16px;}
+  #clock{color:var(--fg);}
+
+  /* ---- terminal window ---- */
+  #desktop{
+    height: calc(100% - 26px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 22px;
+  }
+  #win{
+    width:100%;
+    max-width:980px;
+    height:100%;
+    max-height:760px;
+    background: var(--crt);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.02);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  #titlebar{
+    height:34px;
+    background: linear-gradient(180deg,#14181e,#0f1216);
+    border-bottom:1px solid var(--panel-border);
+    display:flex; align-items:center;
+    padding:0 10px;
+    flex-shrink:0;
+    user-select:none;
+  }
+  #titletext{
+    font-size:12px; color:var(--fg-dim); flex:1; text-align:center; letter-spacing:.4px;
+  }
+
+  #screen{
+    flex:1;
+    padding: 16px 18px 8px 18px;
+    overflow-y:auto;
+    font-size:14px;
+    line-height:1.55;
+    scroll-behavior:smooth;
+    color: var(--fg);
+  }
+  #screen::-webkit-scrollbar{width:10px;}
+  #screen::-webkit-scrollbar-thumb{background:#1e242c; border-radius:6px;}
+  #screen::-webkit-scrollbar-track{background:transparent;}
+
+  .line{white-space:pre-wrap; word-break:break-word;}
+  .dim{color:var(--fg-dim);}
+  .green{color:var(--green);}
+  .blue{color:var(--blue);}
+  .red{color:var(--red);}
+  .yellow{color:var(--yellow);}
+  .purple{color:var(--purple);}
+  .cyan{color:var(--cyan);}
+  .bold{font-weight:700;}
+  a.link{color:var(--blue); text-decoration:none; border-bottom:1px dashed rgba(78,168,255,0.4);}
+  a.link:hover{color:var(--cyan);}
+
+  .prompt-row{display:flex; flex-wrap:wrap;}
+  .prompt-user{color:var(--green); font-weight:700;}
+  .prompt-at{color:var(--fg-dim);}
+  .prompt-path{color:var(--blue); font-weight:700;}
+  .prompt-box{color:#4b5157;}
+
+  #inputline{
+    display:flex; align-items:center;
+    padding: 2px 0 16px 0;
+  }
+  #inputline .promptchar{color:var(--red); font-weight:800; margin-right:8px;}
+  #cmdInput{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--fg);
+    font-family:'DejaVu Sans Mono', 'Courier New', monospace;
+    font-size:14px;
+    caret-color: var(--green);
+  }
+  #hiddenFocus{position:absolute; opacity:0; pointer-events:none;}
+
+  .ascii{
+    color:var(--blue);
+    font-size:11px;
+    line-height:1.15;
+    white-space:pre;
+    font-weight:700;
+  }
+
+  table.neo{border-collapse:collapse; margin-top:2px;}
+  table.neo td{padding:1px 10px 1px 0; vertical-align:top;}
+  table.neo td.k{color:var(--blue); font-weight:700;}
+
+  .cursor-blink{
+    display:inline-block; width:8px; height:15px; background:var(--green);
+    margin-left:2px; animation: blink 1s steps(1) infinite; vertical-align:-2px;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  ul.cmdlist{margin:2px 0; padding-left:0; list-style:none;}
+  ul.cmdlist li{margin:1px 0;}
+  ul.cmdlist .c{color:var(--green); display:inline-block; width:150px;}
+
+  @media (max-width:640px){
+    #desktop{padding:0;}
+    #win{max-width:none; max-height:none; border-radius:0; border:none; height:100%;}
+    #screen{font-size:12.5px;}
+    .ascii{display:none;}
+    #cmdInput{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="left">
+    <span class="dragon">☠ kali</span>
+    <span class="item">Applications</span>
+    <span class="item">Places</span>
+    <span class="item">apoorv@portfolio</span>
+  </div>
+  <div class="right">
+    <span class="item">🔊</span>
+    <span class="item">📶</span>
+    <span id="clock">--:--</span>
+  </div>
+</div>
+
+<div id="desktop">
+  <div id="win">
+    <div id="titlebar">
+      <div id="titletext">apoorv@portfolio: ~</div>
+    </div>
+    <div id="screen"></div>
+    <div id="inputline">
+      <span class="promptchar">└─$</span>
+      <input id="cmdInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command… try 'help'" autofocus />
+    </div>
+  </div>
+</div>
+
+<script>
+const screen = document.getElementById('screen');
+const input = document.getElementById('cmdInput');
+
+/* ---------------- data ---------------- */
+const DATA = {
+  name: "Apoorv Rathore",
+  title: "Cybersecurity & AI Systems",
+  location: "Pune, India",
+  email: "apoorvrathore13@gmail.com",
+  phone: "+91 6389053554",
+  linkedinUrl: "https://www.linkedin.com/in/apoorv-rathore13",
+  githubUrl: "https://github.com/HiehtantCandey",
+  indosecUrl: "https://www.indosec.in/",
+  resumeUrl: "resume.pdf",
+
+  about: "Cybersecurity-focused Electronics and Communication Engineering student with hands-on experience in network security, web security, Linux, and penetration testing. Completed 100+ practical labs covering reconnaissance, enumeration, web vulnerabilities, and attack-defense concepts using Nmap, Burp Suite, Wireshark, and Metasploit. Built an AI-assisted cybersecurity system with a Flask backend and PostgreSQL database, deployed on Raspberry Pi 5. Strong interest in AI security, adversarial testing, prompt injection, and offensive security research.",
+
+  education: [
+    {school:"Bharati Vidyapeeth College of Engineering, Pune", detail:"B.Tech — Electronics and Communication Engineering", years:"2023 – 2027"},
+    {school:"Ryan International School, Raebareli", detail:"Class 10 & Class 12", years:"— 2023"}
+  ],
+
+  experience: [
+    {org:"Cybersecurity Training — INE eJPT Path", years:"2024 – Present", bullets:[
+      "Completed 100+ hands-on labs: reconnaissance, enumeration, network security, web security, exploitation, post-exploitation.",
+      "Practiced recon and network enumeration with Nmap; analyzed traffic and protocols with Wireshark.",
+      "Used Burp Suite for web application testing; explored common web vulnerabilities and attack techniques.",
+      "Practiced exploitation workflows using Metasploit in controlled lab environments.",
+      "Built practical understanding of TCP/IP, firewalls, authentication, Linux, and attack-defense concepts.",
+      "Actively studying offensive security, the OWASP Top 10, and web app security testing methodologies."
+    ]}
+  ],
+
+  projects: [
+    { key:"indosec", name:"IndoSec — AI-Based Cybersecurity System", url:"indosec.in",
+      desc:"AI-assisted cybersecurity platform for threat detection and network analysis. Flask backend + PostgreSQL, deployed on a Raspberry Pi 5 running Linux — hands-on backend security, network config, and API-based systems." },
+    { key:"wifiscanner", name:"WiFi Scanner — ESP32 + OLED",
+      desc:"Wireless network scanning tool on ESP32 to discover nearby access points and render SSID / RSSI / channel data on an SSD1306 OLED. Wireless recon and network info gathering." },
+    { key:"rfid", name:"RFID Access Control System — Arduino",
+      desc:"RFID-based authentication system on embedded hardware — identification, authorization, controlled access." },
+    { key:"alarm", name:"Smart Alarm System — Embedded Security",
+      desc:"Biometric + challenge-based alarm system built on embedded security logic, authentication mechanisms, and hardware-based access control." }
+  ],
+
+  skills: {
+    "Cybersecurity": ["Penetration Testing","Network Security","Web Security","Reconnaissance","Vulnerability Assessment","OWASP Top 10","CTFs"],
+    "Security Tools": ["Nmap","Burp Suite","Wireshark","Metasploit"],
+    "Programming": ["Python","C","C++","Java"],
+    "Web & Backend": ["Flask","REST APIs","PostgreSQL"],
+    "Systems": ["Linux","Raspberry Pi","Networking","TCP/IP"],
+    "Embedded & IoT": ["ESP32","ESP8266","STM32","Arduino","Raspberry Pi Pico","Blynk"],
+    "Security Interests": ["AI Security","AI Agent Security","Prompt Injection","Adversarial Testing","MCP Security","Red Teaming","Zero Trust"]
+  },
+
+  certifications: [
+    "INE eJPT — In Progress | Ethical Hacking (ZSecurity)",
+    "Bug Bounty Hunting & Web Security Testing",
+    "100+ hands-on cybersecurity labs and CTF challenges completed",
+    "Built and deployed a cybersecurity application on Raspberry Pi 5"
+  ],
+
+  interests: ["Offensive Security","AI Security","Red Teaming","Web Application Security","Network Security","Agentic AI Security"]
+};
+
+/* ---------------- output helpers (typewriter engine) ---------------- */
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+const renderQueue = [];
+let queueRunning = false;
+let skipFlag = false;
+const TYPE_SPEED = 4;   // ms between ticks
+const CHARS_PER_TICK = 3; // characters revealed per tick
+
+function buildTypeQueue(sourceNode, targetParent, queue){
+  sourceNode.childNodes.forEach(child=>{
+    if(child.nodeType === 3){
+      const text = child.textContent;
+      if(text.length === 0) return;
+      const textNode = document.createTextNode('');
+      queue.push(()=>{ targetParent.appendChild(textNode); });
+      for(const ch of text){
+        queue.push(()=>{ textNode.nodeValue += ch; });
+      }
+    } else if(child.nodeType === 1){
+      const clone = document.createElement(child.tagName);
+      Array.from(child.attributes).forEach(attr=> clone.setAttribute(attr.name, attr.value));
+      queue.push(()=>{ targetParent.appendChild(clone); });
+      buildTypeQueue(child, clone, queue);
+    }
+  });
+}
+
+function typeInto(container, html, onDone){
+  const temp = document.createElement('div');
+  temp.innerHTML = html;
+  const steps = [];
+  buildTypeQueue(temp, container, steps);
+  let i = 0;
+  function tick(){
+    if(skipFlag){
+      while(i < steps.length){ steps[i](); i++; }
+      scrollBottom();
+      onDone();
+      return;
+    }
+    if(i >= steps.length){ onDone(); return; }
+    for(let n=0; n<CHARS_PER_TICK && i<steps.length; n++){ steps[i](); i++; }
+    scrollBottom();
+    setTimeout(tick, TYPE_SPEED);
+  }
+  tick();
+}
+
+function runQueue(){
+  if(queueRunning) return;
+  queueRunning = true;
+  step();
+}
+function step(){
+  if(renderQueue.length === 0){
+    queueRunning = false;
+    skipFlag = false;
+    scrollBottom();
+    return;
+  }
+  const job = renderQueue.shift();
+  if(job.cb){ job.cb(); step(); return; }
+  typeInto(job.container, job.html, ()=>{ scrollBottom(); step(); });
+}
+function isTypingBusy(){ return queueRunning; }
+function flushTyping(){ skipFlag = true; }
+function whenIdle(cb){ renderQueue.push({cb}); runQueue(); }
+
+function printLine(html, cls){
+  const l = el('div', 'line ' + (cls||''));
+  screen.appendChild(l);
+  renderQueue.push({container:l, html: html===undefined ? '' : html});
+  runQueue();
+}
+function printBlank(){
+  const l = el('div', 'line', '&nbsp;');
+  screen.appendChild(l);
+}
+function scrollBottom(){ screen.scrollTop = screen.scrollHeight; }
+
+function echoPrompt(cmd){
+  const row = el('div','prompt-row');
+  row.innerHTML =
+    `<span class="prompt-box">┌──(</span><span class="prompt-user">apoorv㉿portfolio</span><span class="prompt-box">)-[<span class="prompt-path">~</span>]</span><br>` +
+    `<span class="prompt-box">└─</span><span class="red bold">$</span> ${escapeHtml(cmd)}`;
+  screen.appendChild(row);
+}
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---------------- commands ---------------- */
+const FILES = {
+  "about.txt": DATA.about,
+  "contact.txt": null
+};
+const FILE_RENDERERS = {
+  "education.txt": renderEducation,
+  "experience.txt": renderExperience,
+  "skills.txt": renderSkills,
+  "certifications.txt": renderCerts,
+  "contact.txt": renderContact,
+  "resume.pdf": renderResume
+};
+const OPEN_TARGETS = {
+  indosec: DATA.indosecUrl,
+  linkedin: DATA.linkedinUrl,
+  github: DATA.githubUrl,
+  resume: DATA.resumeUrl
+};
+const PROJECT_FILES = {};
+DATA.projects.forEach(p=>{ PROJECT_FILES[p.key+'.txt'] = p; });
+
+function renderBanner(){
+  const ascii =
+`   __ _ _ __   ___   ___  _ ____   __
+  / _\` | '_ \\ / _ \\ / _ \\| '__\\ \\ / /
+ | (_| | |_) | (_) | (_) | |   \\ V /
+  \\__,_| .__/ \\___/ \\___/|_|    \\_/
+       |_|`;
+  printLine(ascii, 'ascii');
+  printLine(`<span class="green bold">${DATA.name}</span>  <span class="dim">|</span>  <span class="blue">${DATA.title}</span>`);
+  printLine(`<span class="dim">${DATA.location} — type</span> <span class="yellow">help</span> <span class="dim">to see available commands.</span>`);
+  printBlank();
+}
+
+function renderHelp(){
+  printLine('<span class="cyan bold">Available commands</span>');
+  const cmds = [
+    ["help","show this menu"],
+    ["whoami","short identity blurb"],
+    ["neofetch","system-style summary card"],
+    ["info admin","full professional summary"],
+    ["ls","list files in this directory"],
+    ["ls projects","list project files"],
+    ["cat &lt;file&gt;","print a file, e.g. cat about.txt"],
+    ["education","academic background"],
+    ["experience","training & hands-on experience"],
+    ["skills","technical skill matrix"],
+    ["projects","list of projects"],
+    ["certifications","certs & achievements"],
+    ["contact","how to reach me"],
+    ["resume","download / open my resume PDF"],
+    ["open &lt;target&gt;","open indosec / linkedin / github / resume"],
+    ["sudo &lt;cmd&gt;","try it"],
+    ["clear","clear the terminal"],
+  ];
+  const ul = el('ul','cmdlist');
+  cmds.forEach(([c,d])=>{
+    ul.innerHTML += `<li><span class="c">${c}</span><span style="color:#fff">— ${d}</span></li>`;
+  });
+  screen.appendChild(ul);
+}
+
+function renderWhoami(){
+  printLine(`<span class="green bold">apoorv</span>  <span class="dim">— ${DATA.title}, ${DATA.location}.</span>`);
+  printLine(`<span class="dim">B.Tech ECE @ Bharati Vidyapeeth College of Engineering, Pune (2023–2027).</span>`);
+}
+
+function renderNeofetch(){
+  const ascii =
+`    ,.::::::.
+  .::::::::::::
+ :::::::::::::::     <span class="green bold">apoorv@portfolio</span>
+:::::::::::::::::    -----------------
+::::::::::::::::::   <span class="blue bold">OS</span>       Offensive Security Track
+ :::::::::::::::     <span class="blue bold">Focus</span>    Pentesting / AI Security
+  ':::::::::::'      <span class="blue bold">Uptime</span>   eJPT path, 2024–present
+    '':::::''`;
+  printLine(ascii,'ascii');
+  const t = el('table','neo');
+  const rows = [
+    ["Name", DATA.name],
+    ["Role", DATA.title],
+    ["Location", DATA.location],
+    ["Education", "B.Tech ECE, BVDU Pune (2023–2027)"],
+    ["Core Tools", "Nmap · Burp Suite · Wireshark · Metasploit"],
+    ["Languages", "Python · C · C++ · Java"],
+    ["Flagship Project", "IndoSec — AI cybersecurity platform (indosec.in)"],
+    ["Interests", DATA.interests.join(" · ")]
+  ];
+  rows.forEach(([k,v])=>{
+    t.innerHTML += `<tr><td class="k">${k}</td><td>${v}</td></tr>`;
+  });
+  screen.appendChild(t);
+}
+
+function renderInfoAdmin(){
+  printLine(`<span class="yellow">[i]</span> <span class="dim">Fetching record for user</span> <span class="green">admin</span><span class="dim">...</span>`);
+  printLine(DATA.about, 'red');
+}
+
+function renderLs(arg){
+  if(arg === 'projects'){
+    printLine(Object.keys(PROJECT_FILES).map(f=>`<span class="blue">${f}</span>`).join('  '));
+    return;
+  }
+  const allNames = new Set([...Object.keys(FILES), ...Object.keys(FILE_RENDERERS)]);
+  const files = [...allNames].map(f=>`<span class="blue">${f}</span>`);
+  files.push('<span class="cyan bold">projects/</span>');
+  printLine(files.join('  '));
+}
+
+function renderCat(arg){
+  if(!arg){ printLine('cat: missing operand', 'red'); return; }
+  const clean = arg.replace(/^projects\//,'');
+  if(FILE_RENDERERS[arg]){
+    FILE_RENDERERS[arg]();
+    return;
+  }
+  if(FILES[arg]){
+    printLine(FILES[arg], 'red');
+    return;
+  }
+  if(PROJECT_FILES[clean]){
+    renderOneProject(PROJECT_FILES[clean]);
+    return;
+  }
+  printLine(`cat: ${escapeHtml(arg)}: No such file or directory`, 'red');
+}
+
+function renderEducation(){
+  printLine('<span class="cyan bold">Education</span>');
+  DATA.education.forEach(e=>{
+    printLine(`<span class="green">${e.school}</span>  <span class="dim">(${e.years})</span>`);
+    printLine(`  ${e.detail}`, 'dim');
+  });
+}
+
+function renderExperience(){
+  printLine('<span class="cyan bold">Experience</span>');
+  DATA.experience.forEach(x=>{
+    printLine(`<span class="green">${x.org}</span>  <span class="dim">(${x.years})</span>`);
+    x.bullets.forEach(b=> printLine(`  <span class="blue">•</span> ${b}`));
+  });
+}
+
+function renderSkills(){
+  printLine('<span class="cyan bold">Skill matrix</span>');
+  Object.entries(DATA.skills).forEach(([cat, items])=>{
+    printLine(`<span class="yellow">${cat}:</span> ${items.join(', ')}`);
+  });
+}
+
+function renderProjects(){
+  printLine('<span class="cyan bold">Projects</span>  <span class="dim">— run "cat projects/&lt;file&gt;" for details</span>');
+  DATA.projects.forEach(p=>{
+    printLine(`<span class="green bold">${p.name}</span>${p.url ? ' <span class="dim">('+p.url+')</span>' : ''}`);
+    printLine(`  ${p.desc}`, 'dim');
+  });
+}
+
+function renderOneProject(p){
+  printLine(`<span class="green bold">${p.name}</span>${p.url ? ' <span class="dim">('+p.url+')</span>' : ''}`);
+  printLine(p.desc);
+}
+
+function renderCerts(){
+  printLine('<span class="cyan bold">Certifications & Achievements</span>');
+  DATA.certifications.forEach(c=> printLine(`  <span class="blue">•</span> ${c}`));
+}
+
+function renderContact(){
+  const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(DATA.email)}`;
+  printLine('<span class="cyan bold">Contact</span>');
+  printLine(`  <span class="blue">email</span>    <a class="link" href="${gmailCompose}" target="_blank" rel="noopener">${DATA.email}</a>`);
+  printLine(`  <span class="blue">phone</span>    ${DATA.phone}`);
+  printLine(`  <span class="blue">linkedin</span> <a class="link" href="${DATA.linkedinUrl}" target="_blank" rel="noopener">linkedin.com/in/apoorv-rathore13</a>`);
+  printLine(`  <span class="blue">github</span>   <a class="link" href="${DATA.githubUrl}" target="_blank" rel="noopener">github.com/HiehtantCandey</a>`);
+}
+
+function renderResume(){
+  printLine('<span class="cyan bold">Resume</span>');
+  printLine(`  <a class="link" href="${DATA.resumeUrl}" download rel="noopener">⬇ Download Apoorv_Rathore_Resume.pdf</a>`);
+  printLine(`  <a class="link" href="${DATA.resumeUrl}" target="_blank" rel="noopener">↗ Open in a new tab</a>`, 'dim');
+}
+
+function renderOpen(target){
+  if(!target){
+    printLine('open: missing target — try <span class="yellow">open indosec</span>, <span class="yellow">open linkedin</span>, <span class="yellow">open github</span>, or <span class="yellow">open resume</span>', 'red');
+    return;
+  }
+  const url = OPEN_TARGETS[target];
+  if(!url){
+    printLine(`open: unknown target "${escapeHtml(target)}" — try: indosec, linkedin, github, resume`, 'red');
+    return;
+  }
+  printLine(`<span class="dim">Opening</span> <span class="blue">${escapeHtml(target)}</span><span class="dim"> in a new tab...</span>`);
+  window.open(url, '_blank', 'noopener');
+}
+function renderSudo(rest){
+  printLine(`<span class="dim">[sudo] password for apoorv: </span>`);
+  printLine(`<span class="red">Nice try. This user isn't in the sudoers file — this incident will be reported. 😉</span>`);
+}
+
+function renderUnknown(cmdRaw){
+  printLine(`<span class="red">command not found:</span> ${escapeHtml(cmdRaw)}  <span class="dim">— type</span> <span class="yellow">help</span>`);
+}
+
+/* ---------------- dispatcher ---------------- */
+const history = [];
+let histIdx = -1;
+
+function runCommand(raw){
+  const cmd = raw.trim();
+  echoPrompt(raw);
+  if(cmd === ''){ scrollBottom(); return; }
+
+  history.push(cmd);
+  histIdx = history.length;
+
+  const lower = cmd.toLowerCase();
+  const parts = lower.split(/\s+/);
+  const base = parts[0];
+  const rest = parts.slice(1).join(' ');
+
+  if(base === 'clear'){ screen.innerHTML=''; scrollBottom(); return; }
+  else if(base === 'help'){ renderHelp(); }
+  else if(base === 'whoami'){ renderWhoami(); }
+  else if(base === 'neofetch' || base === 'banner'){ renderNeofetch(); }
+  else if(lower === 'info admin' || (base==='info' && rest==='admin')){ renderInfoAdmin(); }
+  else if(base === 'info'){ printLine(`info: no record for "${escapeHtml(rest||'')}" — try <span class="yellow">info admin</span>`,'red'); }
+  else if(base === 'ls'){ renderLs(rest); }
+  else if(base === 'cat'){ renderCat(lower.slice(4).trim()); }
+  else if(base === 'education'){ renderEducation(); }
+  else if(base === 'experience'){ renderExperience(); }
+  else if(base === 'skills'){ renderSkills(); }
+  else if(base === 'projects'){ renderProjects(); }
+  else if(base === 'certifications' || base === 'certs'){ renderCerts(); }
+  else if(base === 'contact'){ renderContact(); }
+  else if(base === 'resume' || base === 'download'){ renderResume(); }
+  else if(base === 'open'){ renderOpen(rest.trim()); }
+  else if(base === 'sudo'){ renderSudo(rest); }
+  else if(base === 'history'){ history.forEach((h,i)=>printLine(`  ${i+1}  ${escapeHtml(h)}`)); }
+  else if(base === 'pwd'){ printLine('/home/apoorv'); }
+  else if(base === 'date'){ printLine(new Date().toString()); }
+  else if(base === 'echo'){ printLine(escapeHtml(cmd.slice(5))); }
+  else if(base === 'man'){ printLine(`No manual entry for ${escapeHtml(rest||'that')}. Try <span class="yellow">help</span>.`); }
+  else { renderUnknown(cmd); }
+
+  printBlank();
+  scrollBottom();
+}
+
+/* ---------------- tab completion ---------------- */
+const BASE_COMMANDS = ['help','whoami','neofetch','banner','info admin','ls','ls projects',
+  'education','experience','skills','projects','certifications','contact','resume','download',
+  'sudo','clear','history','pwd','date','man'];
+
+function getCompletionList(){
+  const fileNames = [...Object.keys(FILES), ...Object.keys(FILE_RENDERERS)];
+  const projectNames = Object.keys(PROJECT_FILES).map(f=>'projects/'+f);
+  const catCmds = [...new Set([...fileNames, ...projectNames])].map(f=>'cat '+f);
+  const openCmds = Object.keys(OPEN_TARGETS).map(t=>'open '+t);
+  return [...BASE_COMMANDS, ...catCmds, ...openCmds].sort();
+}
+
+function longestCommonPrefix(strs){
+  if(strs.length === 0) return '';
+  let prefix = strs[0];
+  for(let i=1;i<strs.length;i++){
+    while(!strs[i].toLowerCase().startsWith(prefix.toLowerCase())){
+      prefix = prefix.slice(0, -1);
+      if(prefix==='') return '';
+    }
+  }
+  return prefix;
+}
+
+function handleTabComplete(){
+  const val = input.value;
+  if(val.trim()==='') return;
+  const all = getCompletionList();
+  const matches = all.filter(c => c.toLowerCase().startsWith(val.toLowerCase()));
+  if(matches.length === 0) return;
+  if(matches.length === 1){
+    input.value = matches[0];
+  } else {
+    const lcp = longestCommonPrefix(matches);
+    if(lcp.length > val.length) input.value = lcp;
+    echoPrompt(val);
+    printLine(matches.map(m=>`<span class="green">${m}</span>`).join('   '));
+    printBlank();
+  }
+}
+
+/* ---------------- input handling ---------------- */
+input.addEventListener('keydown', (e)=>{
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    handleTabComplete();
+  } else if(e.key === 'Enter'){
+    if(isTypingBusy()){ flushTyping(); return; }
+    const val = input.value;
+    input.value = '';
+    runCommand(val);
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(history.length){
+      histIdx = Math.max(0, histIdx-1);
+      input.value = history[histIdx] || '';
+    }
+  } else if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    if(history.length){
+      histIdx = Math.min(history.length, histIdx+1);
+      input.value = history[histIdx] || '';
+    }
+  }
+});
+document.getElementById('win').addEventListener('click', ()=> input.focus());
+
+/* ---------------- boot sequence ---------------- */
+const bootLines = [
+  "[ <span class='green'>OK</span> ] Starting apoorv-portfolio.service ...",
+  "[ <span class='green'>OK</span> ] Mounted /home/apoorv",
+  "[ <span class='green'>OK</span> ] Loaded kernel module: pentest_experience.ko",
+  "[ <span class='green'>OK</span> ] Loaded kernel module: ai_security.ko",
+  "[ <span class='green'>OK</span> ] Started network-recon.target",
+  "[ <span class='green'>OK</span> ] Reached target: portfolio-ready.target",
+];
+
+function boot(){
+  bootLines.forEach(html => printLine(html, 'dim'));
+  whenIdle(()=>{
+    printBlank();
+    renderBanner();
+    whenIdle(()=>{
+      renderHelp();
+      whenIdle(()=>{ printBlank(); scrollBottom(); input.focus(); });
+    });
+  });
+}
+boot();
+
+/* ---------------- clock ---------------- */
+function tickClock(){
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${hh}:${mm}`;
+}
+tickClock();
+setInterval(tickClock, 15000);
+</script>
+</body>
+</html>
